@@ -18,6 +18,9 @@ Läuft ab macOS 14 (Sonoma) auf Apple Silicon und Intel. [Alle Versionen](https:
   ```
   Jedem Tag kannst du ein Ereignis zuordnen, also einen Namen für den Ordner.
 - **Kein doppelter Import:** Dateien, die schon im Ziel liegen, werden übersprungen.
+- **Ort aus einem GPS-Track (neu):** Kameras ohne GPS (z. B. die erste Sony a7) bekommen den Aufnahmeort aus einer GPX-Datei, etwa von Komoot oder einer Tracking-App auf dem Handy. RAW Import ordnet jedem Foto über die Aufnahmezeit den passenden Punkt im Track zu und
+  - legt daneben eine `.xmp`-Datei mit den Koordinaten an (für Lightroom, darktable & Co.) und
+  - schreibt die Koordinaten auf Wunsch auch direkt in die Kopie im Ziel (ARW, NEF, DNG, PEF, CR2), damit RAW Power und Apple Fotos den Ort anzeigen. Die Datei wird dabei nur am Ende ergänzt und vor dem Ersetzen geprüft; die Fotos auf der SD-Karte bleiben unverändert.
 - **SD-Karte aufräumen:** Löscht bereits gesicherte Fotos von der Karte, nachdem du sie bestätigt hast.
 - **Viele RAW-Formate:** Sony (ARW), Fujifilm (RAF), Canon (CR2/CR3), Nikon (NEF), DNG, Olympus/OM (ORF), Panasonic (RW2), Pentax (PEF) und weitere.
 
@@ -46,8 +49,11 @@ Läuft ab macOS 14 (Sonoma) auf Apple Silicon und Intel. [Alle Versionen](https:
 
 1. SD-Karte einstecken, RAW Import öffnen und auf **Erkennen** klicken.
 2. Unter **Ziel** den Ordner wählen, in dem `RAW/` angelegt werden soll, z. B. eine externe Festplatte.
-3. Bei Bedarf jedem Tag ein Ereignis zuordnen (z. B. „Hochzeit“) und auf **Import starten** klicken.
-4. Danach kannst du im Tab **SD-Karte aufräumen** die gesicherten Fotos von der Karte löschen.
+3. Optional unter **GPS-Track** eine oder mehrere GPX-Dateien wählen. Neben jedem Tag steht dann, wie viele Fotos im Track liegen (📍). Geht die Kamerauhr falsch, die **Kamerauhr-Korrektur** eintragen: `+2:00`, wenn die Kamera 2 Minuten nachgeht, `-1:00:00`, wenn sie eine Stunde vorgeht (z. B. Sommerzeit nicht umgestellt). Tipp: Am Anfang einer Tour die Uhr auf dem Handy fotografieren, dann sieht man die Abweichung genau.
+4. Bei Bedarf jedem Tag ein Ereignis zuordnen (z. B. „Hochzeit“) und auf **Import starten** klicken.
+
+   Schon importierte Fotos lassen sich nachträglich verorten: Track wählen und den Import noch einmal starten. Die Fotos werden nicht erneut kopiert, bekommen aber den Ort.
+5. Danach kannst du im Tab **SD-Karte aufräumen** die gesicherten Fotos von der Karte löschen.
 
 ### Update
 
@@ -65,6 +71,8 @@ Dafür brauchst du nur die Xcode Command Line Tools (`xcode-select --install`).
 ./build.sh            # baut "RAW Import.app"
 ./release.sh 1.0      # baut und packt dist/RAW-Import-1.0.zip
 ```
+
+Die GPS-Funktion lässt sich nach dem Bauen mit `./tests/gps-test.sh` prüfen (lädt eine Beispiel-RAW-Datei aus den rawpy-Testdaten; mit installiertem `exiftool` wird zusätzlich gegengeprüft). GitHub Actions baut und testet die App bei jedem Push auf einem Mac.
 
 Das App-Icon liegt in `icon/AppIcon.png`. Neu zeichnen lässt es sich mit `swift tools/make_icon.swift icon/AppIcon.png`.
 
