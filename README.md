@@ -72,6 +72,8 @@ Dafür brauchst du nur die Xcode Command Line Tools (`xcode-select --install`).
 ./release.sh 1.0      # baut und packt dist/RAW-Import-1.0.zip
 ```
 
+Ein neuer Release entsteht automatisch, wenn ein Tag wie `v1.2` gepusht wird: GitHub Actions baut die App auf einem Mac und hängt `RAW-Import-1.2.zip` und `RAW-Import.zip` an. Die Release-Notizen kommen aus `release-notes/1.2.md`.
+
 Die GPS-Funktion lässt sich nach dem Bauen mit `./tests/gps-test.sh` prüfen (lädt eine Beispiel-RAW-Datei aus den rawpy-Testdaten; mit installiertem `exiftool` wird zusätzlich gegengeprüft). GitHub Actions baut und testet die App bei jedem Push auf einem Mac.
 
 Das App-Icon liegt in `icon/AppIcon.png`. Neu zeichnen lässt es sich mit `swift tools/make_icon.swift icon/AppIcon.png`.

@@ -1,0 +1,24 @@
+name: Release
+
+# Ein Tag wie v1.1 baut die App auf einem Mac und legt den GitHub-Release mit beiden ZIP-Dateien an.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Bauen und packen
+        run: ./release.sh "${GITHUB_REF_NAME#v}"
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" "dist/RAW-Import-$V.zip" dist/RAW-Import.zip \
+            --title "RAW Import $V" --notes-file "release-notes/$V.md"
