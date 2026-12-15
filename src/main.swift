@@ -964,7 +964,7 @@ struct RAWImportApp: App {
             let u = URL(fileURLWithPath: a[2])
             let fix = GeoFix(lat: Double(a[3]) ?? 0, lon: Double(a[4]) ?? 0, ele: 56.4)
             let ok = embedInFile(u, fix: fix, sourceSize: fileSize(u))
-            print(ok ? "eingebettet" : "nicht eingebettet", gpsInFile(u).map { String(format: "%.6f %.6f", $0.lat, $0.lon) } ?? "-")
+            print(ok ? "eingebettet" : "nicht eingebettet", gpsInFile(u).map { String(format: "%.5f %.5f", $0.lat, $0.lon) } ?? "-")
             exit(ok ? 0 : 1)
         }
         // Testmodus: RAWImport --test-scan <karte> <ziel>

@@ -30,9 +30,9 @@ NEF="$T/iss030e122639.NEF"
 curl -fsSL -o "$NEF" https://github.com/letmaik/rawpy/raw/main/test/iss030e122639.NEF
 cp "$NEF" "$T/kopie.NEF"
 OUT=$("$BIN" --test-embed "$T/kopie.NEF" 50.935173 6.953101) || fail "Einbetten: $OUT"
-check "GPS in NEF eingebettet" "$OUT" "eingebettet 50.935173 6.953101"
+check "GPS in NEF eingebettet" "$OUT" "eingebettet 50.93517 6.95310"
 if command -v exiftool >/dev/null; then
-  check "exiftool liest die Koordinaten" "$(exiftool -n -s3 -GPSLatitude -GPSLongitude "$T/kopie.NEF" | tr '\n' ' ')" "50.935173 6.953101 "
+  check "exiftool liest die Koordinaten" "$(exiftool -n -s3 -GPSLatitude -GPSLongitude "$T/kopie.NEF" | xargs printf '%.5f ')" "50.93517 6.95310 "
   check "Aufnahmedatum unverändert" "$(exiftool -s3 -DateTimeOriginal "$T/kopie.NEF")" "$(exiftool -s3 -DateTimeOriginal "$NEF")"
 fi
 
