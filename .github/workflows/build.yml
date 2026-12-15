@@ -9,7 +9,7 @@ jobs:
   macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: exiftool für die Tests
         run: brew install exiftool
       - name: App bauen
@@ -18,7 +18,7 @@ jobs:
         run: ./tests/gps-test.sh
       - name: Testversion packen
         run: ditto -c -k --sequesterRsrc --keepParent "RAW Import.app" RAW-Import-test.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: RAW-Import-test
           path: RAW-Import-test.zip
