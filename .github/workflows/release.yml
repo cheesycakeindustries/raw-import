@@ -1,9 +1,13 @@
 name: Release
 
-# Ein Tag wie v1.1 baut die App auf einem Mac und legt den GitHub-Release mit beiden ZIP-Dateien an.
+# Neuer Release: Datei release-notes/<Version>.md anlegen (z. B. 1.2.md) und in main pushen.
+# GitHub baut dann die App auf einem Mac und legt den Release v<Version> mit beiden ZIP-Dateien an.
+# Gibt es den Release schon, passiert nichts.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['release-notes/*.md']
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -13,12 +17,27 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Bauen und packen
-        run: ./release.sh "${GITHUB_REF_NAME#v}"
-      - name: Release anlegen
+      - name: Version bestimmen
+        id: v
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          V="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" "dist/RAW-Import-$V.zip" dist/RAW-Import.zip \
-            --title "RAW Import $V" --notes-file "release-notes/$V.md"
+          V=$(ls release-notes/*.md | sed 's#release-notes/##; s#\.md$##' | sort -V | tail -1)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" >/dev/null 2>&1; then
+            echo "Release v$V gibt es schon."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Bauen und packen
+        if: steps.v.outputs.exists == 'false'
+        run: ./release.sh "${{ steps.v.outputs.version }}"
+      - name: Release anlegen
+        if: steps.v.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          gh release create "v$V" "dist/RAW-Import-$V.zip" dist/RAW-Import.zip \
+            --target "$GITHUB_SHA" --title "RAW Import $V" --notes-file "release-notes/$V.md"
